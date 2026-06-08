@@ -1,0 +1,56 @@
+#!/bin/sh
+
+usage() {
+    printf 'usage: %s up|down\n' "$0" >&2
+    exit 2
+}
+
+notify_replace() {
+    id_file="${XDG_RUNTIME_DIR:-/tmp}/niri-brightness-notification.id"
+    summary=$1
+    body=$2
+    value=$3
+
+    old_id=""
+    if [ -r "$id_file" ]; then
+        read -r old_id < "$id_file"
+    fi
+
+    case "$old_id" in
+        ''|*[!0-9]*) new_id=$(notify-send -a niri-brightness -u normal -t 2500 -h int:value:"$value" -p "$summary" "$body") ;;
+        *) new_id=$(notify-send -a niri-brightness -u normal -t 2500 -h int:value:"$value" -p -r "$old_id" "$summary" "$body") ;;
+    esac
+
+    case "$new_id" in
+        ''|*[!0-9]*) : ;;
+        *) printf '%s\n' "$new_id" > "$id_file" ;;
+    esac
+}
+
+brightness_percent() {
+    current=$(brightnessctl --class=backlight get 2>/dev/null)
+    max=$(brightnessctl --class=backlight max 2>/dev/null)
+
+    if [ -z "$current" ] || [ -z "$max" ] || [ "$max" -eq 0 ] 2>/dev/null; then
+        printf '0\n'
+        return
+    fi
+
+    awk "BEGIN { printf \"%d\", (($current / $max) * 100) + 0.5 }" 2>/dev/null
+}
+
+[ $# -eq 1 ] || usage
+command -v brightnessctl >/dev/null 2>&1 || {
+    notify_replace "Brightness" "brightnessctl not found" 0
+    exit 1
+}
+
+case "$1" in
+    up) brightnessctl --class=backlight set +30% >/dev/null ;;
+    down) brightnessctl --class=backlight set 30%- >/dev/null ;;
+    *) usage ;;
+esac
+
+percent=$(brightness_percent)
+[ -n "$percent" ] || percent=0
+notify_replace "Brightness" "${percent}%" "$percent"

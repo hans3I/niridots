@@ -1,0 +1,51 @@
+# Ayu Light mako configuration
+
+font=sans 10
+width=360
+height=140
+anchor=top-right
+outer-margin=12
+margin=8
+padding=12
+border-size=2
+border-radius=0
+max-icon-size=48
+default-timeout=7000
+max-visible=5
+sort=-time
+group-by=app-name,summary
+
+background-color=#FAFAFAF2
+text-color=#5C6773FF
+border-color=#F0F0F0FF
+progress-color=over #FFCC66FF
+
+format=<b>%s</b>\n%b
+markup=1
+icons=1
+actions=1
+history=1
+
+on-button-left=invoke-default-action
+on-button-middle=dismiss-all
+on-button-right=dismiss
+on-touch=dismiss
+
+[urgency=low]
+border-color=#86B300FF
+progress-color=over #86B300FF
+
+[urgency=normal]
+border-color=#55B4D4FF
+progress-color=over #55B4D4FF
+
+[urgency=critical]
+border-color=#F07171FF
+progress-color=over #F07171FF
+default-timeout=0
+
+[grouped]
+format=(%g) <b>%s</b>\n%b
+
+[hidden]
+format=<b>%h more</b>

@@ -1,0 +1,81 @@
+#!/bin/sh
+
+usage() {
+    printf 'usage: %s up|down|mute|mic-mute\n' "$0" >&2
+    exit 2
+}
+
+notify_replace() {
+    id_file=$1
+    summary=$2
+    body=$3
+    value=$4
+
+    old_id=""
+    if [ -r "$id_file" ]; then
+        read -r old_id < "$id_file"
+    fi
+
+    case "$old_id" in
+        ''|*[!0-9]*) new_id=$(notify-send -a niri-audio -u normal -t 2500 -h int:value:"$value" -p "$summary" "$body") ;;
+        *) new_id=$(notify-send -a niri-audio -u normal -t 2500 -h int:value:"$value" -p -r "$old_id" "$summary" "$body") ;;
+    esac
+
+    case "$new_id" in
+        ''|*[!0-9]*) : ;;
+        *) printf '%s\n' "$new_id" > "$id_file" ;;
+    esac
+}
+
+volume_info() {
+    target=$1
+    line=$(wpctl get-volume "$target" 2>/dev/null)
+    value=$(printf '%s\n' "$line" | awk '{print $2}')
+
+    if [ -z "$value" ]; then
+        printf 'n/a\nunavailable\n0\n'
+        return
+    fi
+
+    percent=$(awk "BEGIN { printf \"%d\", ($value * 100) + 0.5 }" 2>/dev/null)
+    [ -n "$percent" ] || percent=0
+
+    case "$line" in
+        *MUTED*) state="muted" ;;
+        *) state="unmuted" ;;
+    esac
+
+    printf '%s%%\n%s\n%s\n' "$percent" "$state" "$percent"
+}
+
+[ $# -eq 1 ] || usage
+command -v wpctl >/dev/null 2>&1 || {
+    notify_replace "${XDG_RUNTIME_DIR:-/tmp}/niri-volume-notification.id" "Volume" "wpctl not found" 0
+    exit 1
+}
+
+case "$1" in
+    up)
+        wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0
+        set -- $(volume_info @DEFAULT_AUDIO_SINK@)
+        notify_replace "${XDG_RUNTIME_DIR:-/tmp}/niri-volume-notification.id" "Volume" "$1 $2" "$3"
+        ;;
+    down)
+        wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-
+        set -- $(volume_info @DEFAULT_AUDIO_SINK@)
+        notify_replace "${XDG_RUNTIME_DIR:-/tmp}/niri-volume-notification.id" "Volume" "$1 $2" "$3"
+        ;;
+    mute)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+        set -- $(volume_info @DEFAULT_AUDIO_SINK@)
+        notify_replace "${XDG_RUNTIME_DIR:-/tmp}/niri-volume-notification.id" "Volume" "$1 $2" "$3"
+        ;;
+    mic-mute)
+        wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+        set -- $(volume_info @DEFAULT_AUDIO_SOURCE@)
+        notify_replace "${XDG_RUNTIME_DIR:-/tmp}/niri-microphone-notification.id" "Microphone" "$1 $2" "$3"
+        ;;
+    *)
+        usage
+        ;;
+esac

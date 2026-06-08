@@ -1,0 +1,78 @@
+#!/bin/sh
+
+id_file="${XDG_RUNTIME_DIR:-/tmp}/niri-info-notification.id"
+
+now=$(date '+%I:%M %p - %A %d/%m/%y')
+
+volume="Volume: n/a"
+if command -v wpctl >/dev/null 2>&1; then
+    vol_line=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null)
+    vol_value=$(printf '%s\n' "$vol_line" | awk '{print $2}')
+    if [ -n "$vol_value" ]; then
+        vol_percent=$(awk "BEGIN { printf \"%d\", ($vol_value * 100) + 0.5 }" 2>/dev/null)
+        case "$vol_line" in
+            *MUTED*) volume="Volume: ${vol_percent}% muted" ;;
+            *) volume="Volume: ${vol_percent}%" ;;
+        esac
+    fi
+fi
+
+battery="Battery: n/a"
+for bat in /sys/class/power_supply/BAT*; do
+    [ -d "$bat" ] || continue
+
+    cap=""
+    status=""
+    [ -r "$bat/capacity" ] && cap=$(cat "$bat/capacity")
+    [ -r "$bat/status" ] && status=$(cat "$bat/status")
+
+    if [ -n "$cap" ]; then
+        battery="Battery: ${cap}%"
+        [ -n "$status" ] && battery="$battery ${status}"
+    fi
+    break
+done
+
+network="Wifi: offline"
+if command -v ip >/dev/null 2>&1; then
+    iface=$(ip route get 1.1.1.1 2>/dev/null | awk '{ for (i = 1; i <= NF; i++) if ($i == "dev") { print $(i + 1); exit } }')
+    if [ -n "$iface" ]; then
+        state="unknown"
+        [ -r "/sys/class/net/$iface/operstate" ] && state=$(cat "/sys/class/net/$iface/operstate")
+        network="Network: $iface $state"
+        if [ -d "/sys/class/net/$iface/wireless" ] && command -v iw >/dev/null 2>&1; then
+            ssid=$(iw dev "$iface" link 2>/dev/null | awk '/SSID:/{for(i=2;i<=NF;i++)printf "%s%s",sep,$i;sep=" "} END{print ""}')
+            if [ -n "$ssid" ]; then
+                # network="$network ssid: $ssid"
+                network="Wifi: $ssid"
+            fi
+        fi
+    fi
+fi
+
+media=""
+if command -v playerctl >/dev/null 2>&1; then
+    status=$(playerctl status 2>/dev/null)
+    if [ -n "$status" ]; then
+        track=$(playerctl metadata --format '{{artist}} - {{title}}' 2>/dev/null)
+        [ -z "$track" ] && track=$(playerctl metadata title 2>/dev/null)
+        [ -n "$track" ] && media="$track" || media="$status"
+    fi
+fi
+
+body=$(printf '%s\n%s\n%s\n%s\n%s' "$now" "$volume" "$battery" "$network" "$media")
+
+old_id=""
+if [ -r "$id_file" ]; then
+    read -r old_id < "$id_file"
+fi
+
+case "$old_id" in
+    ''|*[!0-9]*) new_id=$(notify-send -a niri-info -u normal -t 7000 -p "Info" "$body") ;;
+    *) new_id=$(notify-send -a niri-info -u normal -t 7000 -p -r "$old_id" "Info" "$body") ;;
+esac
+
+case "$new_id" in
+    ''|*[!0-9]*) : ;;
+    *) printf '%s\n' "$new_id" > "$id_file" ;;
+esac

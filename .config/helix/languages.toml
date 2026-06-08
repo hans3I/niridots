@@ -1,0 +1,51 @@
+[language-server.helix-assist]
+command = "hx-assist"
+args = ["--handler", "opencode", "--num-suggestions", "2", "--disable-auto-completion", "--action-timeout", "100000", "opencode-model", "kimi-k2.6"]
+
+[[language]]
+name = "go"
+language-servers = ["gopls", "helix-assist"]
+
+[[language]]
+name = "typescript"
+language-servers = ["typescript-language-server", "helix-assist"]
+
+[[language]]
+name = "javascript"
+language-servers = ["typescript-language-server", "helix-assist"]
+
+[[language]]
+name = "python"
+language-servers = ["pylsp", "helix-assist"]
+
+[[language]]
+name = "rust"
+language-servers = ["rust-analyzer", "helix-assist"]
+
+[[language]]
+name = "html"
+language-servers = ["vscode-html-language-server", "helix-assist"]
+
+[[language]]
+name = "css"
+language-servers = ["vscode-css-language-server", "helix-assist"]
+
+[[language]]
+name = "json"
+language-servers = ["vscode-json-language-server", "helix-assist"]
+
+[[language]]
+name = "markdown"
+language-servers = ["helix-assist"]
+
+[[language]]
+name = "toml"
+language-servers = ["taplo", "helix-assist"]
+
+[[language]]
+name = "yaml"
+language-servers = ["yaml-language-server", "helix-assist"]
+
+[[language]]
+name = "bash"
+language-servers = ["helix-assist"]

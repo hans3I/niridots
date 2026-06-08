@@ -1,0 +1,3 @@
+#! /bin/sh
+# scrot '/home/hansel/Pictures/%F_%T.png' -e 'xclip -selection clipboard -target image/png -i $f'
+grim -g "$(slurp)" - | tee "$HOME/Pictures/$(date +'%F_%T').png" | wl-copy -t image/png

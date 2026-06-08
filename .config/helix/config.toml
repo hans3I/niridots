@@ -1,0 +1,170 @@
+theme = "ayu_light"
+
+[editor]
+cursorline = true
+line-number = "relative"
+mouse = false
+
+scrolloff = 999
+bufferline = "multiple"
+default-yank-register = "+"
+shell = ["powershell", "-NoProfile", "-Command"]
+auto-info = true
+
+[editor.auto-save]
+focus-lost = true
+after-delay.enable = true
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.soft-wrap]
+enable = true
+
+[editor.lsp]
+display-inlay-hints = true
+snippets = true
+
+[editor.file-picker]
+ignore = false
+git-ignore = false
+git-global = false
+git-exclude = false
+max-depth = 4
+
+[editor.statusline]
+left = ["mode", "file-name"]
+right = ["file-modification-indicator", "diagnostics", "position", "file-encoding", "register", "file-type"]
+separator = "│"
+mode.normal = "NOR"
+mode.insert = "INS"
+mode.select = "SEL"
+diagnostics = ["warning", "error"]
+workspace-diagnostics = ["warning", "error"]
+
+[keys.insert]
+"C-space" = "completion"
+"C-s" = ":write"
+"j" = { k = "normal_mode" }
+"C-f" = "file_explorer_in_current_directory"
+"A-v" = "replace_selections_with_clipboard"
+"C-backspace" = ["move_prev_word_start", "delete_selection_noyank"]
+# # "C-t" =   ':sh Start-Process wezterm.exe -WindowStyle Hidden -ArgumentList "start --cwd ""%sh{dirname  -- "%%file"}"""'
+"C-v" = "paste_clipboard_before"
+
+[keys.normal.g]
+"n" = ":buffer-next"
+"b" = ":buffer-previous"
+
+[keys.normal]
+"tab" = "indent"
+"S-tab" = "unindent"
+"S-g" = "goto_last_line"
+"C-f" = "file_explorer_in_current_directory"
+"x" = "delete_selection_noyank"
+"#" = "toggle_comments"
+"}" = "goto_next_paragraph"
+"{" = "goto_prev_paragraph"
+"S-v" = ["extend_line_below", "select_mode"]
+"S-h" = "goto_first_nonwhitespace"
+"S-l" = "goto_line_end"
+"S-d" = ["select_mode", "goto_line_end", "delete_selection_noyank"]
+"A-c" = "yank"
+"A-v" = "replace_selections_with_clipboard"
+"C-x" = ["yank", "delete_selection_noyank"]
+"C-s" = ":write"
+"p" = "paste_clipboard_before"
+
+"P"= "paste_clipboard_before"
+# "backspace" = [
+#   ":buffer-close!",
+# #   ':sh if (Test-Path C:\temp\unique-brainstorm.txt) { Remove-Item C:\temp\unique-brainstorm.txt }',  
+# ]
+d = "delete_selection_noyank"
+c = "change_selection_noyank"
+"esc" = ["collapse_selection", "keep_primary_selection"]
+"q" = ["collapse_selection", "keep_primary_selection"]
+"C-a" = "select_all"
+# "C-n" = [
+# #   ':sh if (Test-Path C:\temp\unique-brainstorm.txt) { Remove-Item C:\temp\unique-brainstorm.txt }',
+# #   ':sh New-Item -ItemType File -Path C:\temp\unique-brainstorm.txt | Out-Null',
+#   ':open C:\temp\unique-brainstorm.txt',
+#   ':set-language markdown',  
+# ]
+# # "C-t" =   ':sh Start-Process wezterm.exe -WindowStyle Hidden -ArgumentList "start --cwd ""%sh{dirname  -- "%%file"}"""'
+
+[keys.normal.space]
+# "e" = [
+# #   ':sh if (Test-Path C:\temp\unique-file) { Remove-Item C:\temp\unique-file }',
+#   ':insert-output yazi.exe %{buffer_name} --chooser-file=C:\temp\unique-file',
+
+#   # cd ke folder hasil pilihan Yazi
+#   ':cd %sh{$p = Get-Item (Get-Content C:\temp\unique-file); if ($p.PSIsContainer) { $p.FullName } else { $p.DirectoryName } }',
+
+#   # lalu buka path yang dipilih (file atau folder)
+#   ':open %sh{Get-Content C:\temp\unique-file}',
+#   ':redraw',
+# ]
+"q" = [":q!"]
+
+[keys.select.space]
+# "e" = [
+# #   ':sh if (Test-Path C:\temp\unique-file) { Remove-Item C:\temp\unique-file }',
+#   ':insert-output yazi.exe %{buffer_name} --chooser-file=C:\temp\unique-file',
+
+#   # cd ke folder hasil pilihan Yazi
+#   ':cd %sh{$p = Get-Item (Get-Content C:\temp\unique-file); if ($p.PSIsContainer) { $p.FullName } else { $p.DirectoryName } }',
+
+#   # lalu buka path yang dipilih (file atau folder)
+#   ':open %sh{Get-Content C:\temp\unique-file}',
+#   ':redraw',
+# ]
+
+# [keys.normal.space]
+# # "e" = [
+# # #   ':sh if (Test-Path C:\temp\unique-file) { Remove-Item C:\temp\unique-file }',
+# #   ':insert-output yazi.exe %{buffer_name} --chooser-file=C:\temp\unique-file',
+# #   ':open %sh{type C:\temp\unique-file}',
+# #   ":redraw",
+# # ]
+
+
+[keys.select]
+"tab" = "indent"
+"S-tab" = "unindent"
+"S-g" = ["extend_to_last_line", "goto_line_end"]
+"C-a" = "select_all"
+"q" = ["normal_mode", "collapse_selection", "keep_primary_selection"]
+"p"= "replace_selections_with_clipboard"
+"P"= "paste_clipboard_before"
+"C-s" = ":write"
+# "backspace" = [
+#   ":buffer-close!",
+# #   ':sh if (Test-Path C:\temp\unique-brainstorm.txt) { Remove-Item C:\temp\unique-brainstorm.txt }',  
+# ]
+"x" = "delete_selection_noyank"
+"#" = "toggle_comments"
+"}" = "goto_next_paragraph"
+"{" = "goto_prev_paragraph"
+"A-c" = "yank"
+"A-v" = "replace_selections_with_clipboard"
+"C-f" = "file_explorer_in_current_directory"
+"C-x" = ["yank", "delete_selection_noyank"]
+"S-h" = "goto_first_nonwhitespace"
+"S-l" = "goto_line_end"
+d = "delete_selection_noyank"
+c = "change_selection_noyank"
+# "C-n" = [
+# #   ':sh if (Test-Path C:\temp\unique-brainstorm.txt) { Remove-Item C:\temp\unique-brainstorm.txt }',
+# #   ':sh New-Item -ItemType File -Path C:\temp\unique-brainstorm.txt | Out-Null',
+#   ':open C:\temp\unique-brainstorm.txt',
+#   ':set-language markdown',  
+# ]
+# # "C-t" = ':sh Start-Process wezterm.exe -WindowStyle Hidden -ArgumentList "start --cwd ""%sh{dirname  -- "%%file"}"""'
+
+[editor.indent-guides]
+render = true
+character = "|"
+skip-levels = 1

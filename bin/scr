@@ -1,0 +1,94 @@
+#!/bin/sh
+# Wayland screenshot script using grim and slurp
+
+savefile="$HOME/Pictures/Screenshots/$(date +%Y-%m-%d-%H%M%S).png"
+mkdir -p "$HOME/Pictures/Screenshots"
+
+log() {
+    printf "%s\n" "$1" >> /tmp/scr-debug.log
+}
+
+log "=== Starting scr $1 at $(date) ==="
+
+printscreen() {
+    grim "$savefile"
+}
+
+printselection() {
+    log "starting slurp..."
+    # Use temp files instead of command substitution to avoid subshell issues
+    rm -f /tmp/slurp-geom.txt /tmp/slurp-err.txt
+    slurp > /tmp/slurp-geom.txt 2>/tmp/slurp-err.txt
+    exit_code=$?
+    geometry=$(cat /tmp/slurp-geom.txt 2>/dev/null)
+    stderr=$(cat /tmp/slurp-err.txt 2>/dev/null)
+    
+    log "slurp exit code: $exit_code"
+    log "slurp stdout: [$geometry]"
+    log "slurp stderr: [$stderr]"
+
+    if [ $exit_code -ne 0 ] || [ -z "$geometry" ]; then
+        log "slurp failed or cancelled"
+        printf "Selection failed or was cancelled (exit code: %d)\n" "$exit_code"
+        printf "slurp stderr: %s\n" "$stderr"
+        exit 1
+    fi
+
+    log "running grim -g '$geometry'"
+    grim -g "$geometry" "$savefile"
+}
+
+printscreentoclipboard() {
+    grim - | tee "$savefile" | wl-copy -t image/png
+}
+
+printselectiontoclipboard() {
+    log "starting slurp..."
+    rm -f /tmp/slurp-geom.txt /tmp/slurp-err.txt
+    slurp > /tmp/slurp-geom.txt 2>/tmp/slurp-err.txt
+    exit_code=$?
+    geometry=$(cat /tmp/slurp-geom.txt 2>/dev/null)
+    stderr=$(cat /tmp/slurp-err.txt 2>/dev/null)
+    
+    log "slurp exit code: $exit_code"
+    log "slurp stdout: [$geometry]"
+
+    if [ $exit_code -ne 0 ] || [ -z "$geometry" ]; then
+        log "slurp failed or cancelled"
+        printf "Selection failed or was cancelled (exit code: %d)\n" "$exit_code"
+        exit 1
+    fi
+
+    grim -g "$geometry" - | tee "$savefile" | wl-copy -t image/png
+}
+
+notify() {
+    if [ -f "$savefile" ]; then
+        printf "Screenshot saved: %s\n" "$savefile"
+    else
+        printf "Screenshot NOT saved\n"
+    fi
+}
+
+case "$1" in
+    screen)
+        printscreen
+        notify
+        ;;
+    selection)
+        printselection
+        notify
+        ;;
+    screentoclip)
+        printscreentoclipboard
+        notify
+        ;;
+    selectiontoclip)
+        printselectiontoclipboard
+        notify
+        ;;
+    *)
+        printf "usage: scr screen|selection|screentoclip|selectiontoclip\n"
+        exit 1
+        ;;
+esac
